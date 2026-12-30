@@ -1,0 +1,40 @@
+# File: docker-compose.yml
+version: '3.8'
+services:
+  frontend:
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=postgres://user:pass@db:5432/devnet
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=tz_university_key_2026
+    depends_on:
+      - db
+      - redis
+
+  ai-grading-service:
+    build: ./ai-grading-service
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: devnet
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+
+  redis:
+    image: redis:alpine
